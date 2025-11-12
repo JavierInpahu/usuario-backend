@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { CazadorMySQL } = require("../models/Cazador");
+const { CazadorMySQL } = require("../models/cazador");
 
 /**
  * @swagger
