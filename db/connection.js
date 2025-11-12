@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const mysql = require("mysql2/promise");
+const { Pool } = require("pg");
 require("dotenv").config();
 
 const conectarMongo = async () => {
@@ -11,19 +11,22 @@ const conectarMongo = async () => {
   }
 };
 
-const conectarMySQL = async () => {
+const pool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASS,
+  port: process.env.DB_PORT,
+});
+
+const conectarPostgres = async () => {
   try {
-    const conexion = await mysql.createConnection({
-      host: process.env.MYSQL_HOST,
-      user: process.env.MYSQL_USER,
-      password: process.env.MYSQL_PASS,
-      database: process.env.MYSQL_DB,
-    });
-    console.log("Conexión exitosa a MySQL");
-    return conexion;
+    const client = await pool.connect();
+    console.log("Conexión exitosa a PostgreSQL");
+    client.release();  
   } catch (error) {
-    console.error("Error conectando a MySQL:", error);
+    console.error("Error conectando a PostgreSQL:", error);
   }
 };
 
-module.exports = { conectarMongo, conectarMySQL };
+module.exports = { conectarMongo, conectarPostgres, pool };
