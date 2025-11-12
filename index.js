@@ -13,20 +13,22 @@ app.use(cors());
 app.use(express.json());
 
 const swaggerOptions = {
-  openapi: "3.0.0",
-  info: {
-    title: "Hunter x Hunter API",
-    version: "1.0.0",
-    description: "API para manejar personajes en PostgreSQL y MongoDB",
-  },
-  servers: [
-    {
-      url: "https://hunterxhunter-backend.onrender.com",
-      description: "Servidor en Render (Producción)",
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Hunter x Hunter API",
+      version: "1.0.0",
+      description: "API para manejar personajes en PostgreSQL y MongoDB",
     },
-  ],
+    servers: [
+      {
+        url: "https://hunterxhunter-backend.onrender.com",
+        description: "Servidor en Render (Producción)",
+      },
+    ],
+  },
+  apis: ["./routes/*.js"],
 };
-
 
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
