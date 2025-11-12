@@ -3,12 +3,19 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 
 const sequelize = new Sequelize(
-  process.env.MYSQL_DB || "hunterxhunter",
-  process.env.MYSQL_USER || "root",
-  process.env.MYSQL_PASS || "",
+  process.env.POSTGRES_DB || "hunterxhunter",
+  process.env.POSTGRES_USER || "hunterxhunter_user",
+  process.env.POSTGRES_PASSWORD || "EHAR2o7X5fsKRVFM33xGaMn6uiLs9ick",
   {
-    host: process.env.MYSQL_HOST || "localhost",
-    dialect: "mysql",
+    host: process.env.POSTGRES_HOST || "dpg-d497jq63jp1c73cuhggg-a.oregon-postgres.render.com",
+    dialect: "postgres",
+    port: process.env.POSTGRES_PORT || 5432,
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
+    },
     logging: false,
   }
 );
@@ -32,28 +39,29 @@ const CazadorMySQL = sequelize.define(
 const sincronizarMySQL = async () => {
   try {
     await sequelize.authenticate();
-    console.log("Conexión MySQL OK");
+    console.log("Conexión PostgreSQL OK");
     await CazadorMySQL.sync();
-    console.log("Tabla 'personajes' sincronizada en MySQL");
+    console.log("Tabla 'personajes' sincronizada en PostgreSQL");
   } catch (error) {
-    console.error("Error sincronizando MySQL:", error);
+    console.error("Error sincronizando PostgreSQL:", error);
   }
 };
 
-mongoose.set('strictQuery', false);
+mongoose.set("strictQuery", false);
 
 const mongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/hunterxhunter";
 
-mongoose.connect(mongoUri, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => {
-  console.log("Conexión MongoDB OK");
-})
-.catch((err) => {
-  console.error("Error conectando a MongoDB:", err);
-});
+mongoose
+  .connect(mongoUri, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => {
+    console.log("Conexión MongoDB OK");
+  })
+  .catch((err) => {
+    console.error("Error conectando a MongoDB:", err);
+  });
 
 const CazadorSchema = new mongoose.Schema({
   nombre: { type: String, required: true },
@@ -69,5 +77,5 @@ module.exports = {
   CazadorMySQL,
   sincronizarMySQL,
   sequelize,
-  CazadorMongo
+  CazadorMongo,
 };
