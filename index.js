@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const mysqlRoutes = require("./routes/mysql");
 const mongoRoutes = require("./routes/mongo"); 
-const { sincronizarMySQL } = require("./models/Cazador");
+const { sincronizarMySQL } = require("./models/cazador");
 const swaggerUi = require("swagger-ui-express");
 const swaggerJsDoc = require("swagger-jsdoc");
 require("dotenv").config();
