@@ -96,19 +96,42 @@ router.get("/cazadores/:id", async (req, res) => {
  *     responses:
  *       201:
  *         description: Personaje creado correctamente
+ *       400:
+ *         description: Datos inválidos o incompletos
  *       500:
  *         description: Error al crear el personaje
  */
 router.post("/cazadores", async (req, res) => {
   try {
-    const nuevo = await CazadorPostgres.create(req.body);
+    const { nombre, edad, altura, peso, url_imagen } = req.body;
+
+    // Validación básica para evitar errores de validación Sequelize
+    if (
+      !nombre ||
+      typeof nombre !== "string" ||
+      !Number.isInteger(edad) ||
+      typeof altura !== "number" ||
+      typeof peso !== "number" ||
+      !url_imagen ||
+      typeof url_imagen !== "string"
+    ) {
+      return res.status(400).json({ error: "Datos inválidos o incompletos" });
+    }
+
+    const nuevo = await CazadorPostgres.create({
+      nombre,
+      edad,
+      altura,
+      peso,
+      url_imagen,
+    });
+
     res.status(201).json(nuevo);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Error al crear el personaje", detalle: err.message });
   }
 });
-
 
 /**
  * @swagger
