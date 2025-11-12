@@ -38,10 +38,15 @@ app.use("/mongo", mongoRoutes);
 
 const PORT = process.env.PORT || 3000;
 
+const HOST_URL =
+  process.env.NODE_ENV === "production"
+    ? "https://hunterxhunter-backend.onrender.com"
+    : `http://localhost:${PORT}`;
+
 app.listen(PORT, async () => {
   await sincronizarPostgres();
   console.log(`Servidor corriendo en puerto ${PORT}`);
-  console.log(`Documentación Swagger: http://localhost:${PORT}/api-docs`);
-  console.log(`Rutas PostgreSQL: http://localhost:${PORT}/postgres/cazadores`);
-  console.log(`Rutas Mongo: http://localhost:${PORT}/mongo/cazadores`);
+  console.log(`Documentación Swagger: ${HOST_URL}/api-docs`);
+  console.log(`Rutas PostgreSQL: ${HOST_URL}/postgres/cazadores`);
+  console.log(`Rutas Mongo: ${HOST_URL}/mongo/cazadores`);
 });
