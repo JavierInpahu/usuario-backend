@@ -20,7 +20,7 @@ const sequelize = new Sequelize(
   }
 );
 
-const CazadorMySQL = sequelize.define(
+const CazadorPostgres = sequelize.define(
   "Cazador",
   {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
@@ -36,11 +36,11 @@ const CazadorMySQL = sequelize.define(
   }
 );
 
-const sincronizarMySQL = async () => {
+const sincronizarPostgres = async () => {
   try {
     await sequelize.authenticate();
     console.log("Conexión PostgreSQL OK");
-    await CazadorMySQL.sync();
+    await CazadorPostgres.sync();
     console.log("Tabla 'personajes' sincronizada en PostgreSQL");
   } catch (error) {
     console.error("Error sincronizando PostgreSQL:", error);
@@ -74,8 +74,8 @@ const CazadorSchema = new mongoose.Schema({
 const CazadorMongo = mongoose.model("personajes", CazadorSchema);
 
 module.exports = {
-  CazadorMySQL,
-  sincronizarMySQL,
+  CazadorPostgres,
+  sincronizarPostgres,
   sequelize,
   CazadorMongo,
 };

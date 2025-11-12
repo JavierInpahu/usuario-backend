@@ -1,8 +1,8 @@
 const express = require("express");
 const cors = require("cors");
-const mysqlRoutes = require("./routes/mysql");
-const mongoRoutes = require("./routes/mongo"); 
-const { sincronizarMySQL } = require("./models/cazador");
+const postgresRoutes = require("./routes/postgres");
+const mongoRoutes = require("./routes/mongo");
+const { sincronizarPostgres } = require("./models/cazador");
 const swaggerUi = require("swagger-ui-express");
 const swaggerJsDoc = require("swagger-jsdoc");
 require("dotenv").config();
@@ -33,15 +33,15 @@ const swaggerOptions = {
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
-app.use("/mysql", mysqlRoutes);
+app.use("/postgres", postgresRoutes);
 app.use("/mongo", mongoRoutes);
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, async () => {
-  await sincronizarMySQL();
+  await sincronizarPostgres();
   console.log(`Servidor corriendo en puerto ${PORT}`);
   console.log(`Documentación Swagger: http://localhost:${PORT}/api-docs`);
-  console.log(`Rutas MySQL: http://localhost:${PORT}/mysql/cazadores`);
+  console.log(`Rutas PostgreSQL: http://localhost:${PORT}/postgres/cazadores`);
   console.log(`Rutas Mongo: http://localhost:${PORT}/mongo/cazadores`);
 });

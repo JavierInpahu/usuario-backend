@@ -1,27 +1,27 @@
 const express = require("express");
 const router = express.Router();
-const { CazadorMySQL } = require("../models/cazador");
+const { CazadorPostgres } = require("../models/cazador");
 
 /**
  * @swagger
  * tags:
- *   - name: MySQL
- *     description: Operaciones con cazadores en MySQL
+ *   - name: PostgreSQL
+ *     description: Operaciones con cazadores en PostgreSQL
  */
 
 /**
  * @swagger
- * /mysql/cazadores:
+ * /postgres/cazadores:
  *   get:
- *     tags: [MySQL]
- *     summary: Obtiene todos los personajes de MySQL
+ *     tags: [PostgreSQL]
+ *     summary: Obtiene todos los personajes de PostgreSQL
  *     responses:
  *       200:
  *         description: Lista de personajes
  */
 router.get("/cazadores", async (req, res) => {
   try {
-    const personajes = await CazadorMySQL.findAll();
+    const personajes = await CazadorPostgres.findAll();
     res.json(personajes);
   } catch (err) {
     console.error(err);
@@ -31,10 +31,10 @@ router.get("/cazadores", async (req, res) => {
 
 /**
  * @swagger
- * /mysql/cazadores/{id}:
+ * /postgres/cazadores/{id}:
  *   get:
- *     tags: [MySQL]
- *     summary: Busca un personaje por ID en MySQL
+ *     tags: [PostgreSQL]
+ *     summary: Busca un personaje por ID en PostgreSQL
  *     parameters:
  *       - in: path
  *         name: id
@@ -50,7 +50,7 @@ router.get("/cazadores", async (req, res) => {
  */
 router.get("/cazadores/:id", async (req, res) => {
   try {
-    const personaje = await CazadorMySQL.findByPk(req.params.id);
+    const personaje = await CazadorPostgres.findByPk(req.params.id);
     if (!personaje) return res.status(404).json({ error: "Personaje no encontrado" });
     res.json(personaje);
   } catch (err) {
@@ -61,10 +61,10 @@ router.get("/cazadores/:id", async (req, res) => {
 
 /**
  * @swagger
- * /mysql/cazadores:
+ * /postgres/cazadores:
  *   post:
- *     tags: [MySQL]
- *     summary: Crea un nuevo personaje en MySQL
+ *     tags: [PostgreSQL]
+ *     summary: Crea un nuevo personaje en PostgreSQL
  *     requestBody:
  *       required: true
  *       content:
@@ -101,7 +101,7 @@ router.get("/cazadores/:id", async (req, res) => {
  */
 router.post("/cazadores", async (req, res) => {
   try {
-    const nuevo = await CazadorMySQL.create(req.body);
+    const nuevo = await CazadorPostgres.create(req.body);
     res.status(201).json(nuevo);
   } catch (err) {
     console.error(err);
@@ -111,10 +111,10 @@ router.post("/cazadores", async (req, res) => {
 
 /**
  * @swagger
- * /mysql/cazadores/nombre/{nombre}:
+ * /postgres/cazadores/nombre/{nombre}:
  *   put:
- *     tags: [MySQL]
- *     summary: Actualiza un personaje por nombre en MySQL
+ *     tags: [PostgreSQL]
+ *     summary: Actualiza un personaje por nombre en PostgreSQL
  *     parameters:
  *       - in: path
  *         name: nombre
@@ -151,7 +151,7 @@ router.post("/cazadores", async (req, res) => {
 router.put("/cazadores/nombre/:nombre", async (req, res) => {
   try {
     const { nombre } = req.params;
-    const personaje = await CazadorMySQL.findOne({ where: { nombre } });
+    const personaje = await CazadorPostgres.findOne({ where: { nombre } });
     if (!personaje) return res.status(404).json({ error: "Personaje no encontrado" });
 
     await personaje.update(req.body);
@@ -164,10 +164,10 @@ router.put("/cazadores/nombre/:nombre", async (req, res) => {
 
 /**
  * @swagger
- * /mysql/cazadores/nombre/{nombre}:
+ * /postgres/cazadores/nombre/{nombre}:
  *   delete:
- *     tags: [MySQL]
- *     summary: Elimina un personaje por nombre en MySQL
+ *     tags: [PostgreSQL]
+ *     summary: Elimina un personaje por nombre en PostgreSQL
  *     parameters:
  *       - in: path
  *         name: nombre
@@ -186,7 +186,7 @@ router.put("/cazadores/nombre/:nombre", async (req, res) => {
 router.delete("/cazadores/nombre/:nombre", async (req, res) => {
   try {
     const { nombre } = req.params;
-    const personaje = await CazadorMySQL.findOne({ where: { nombre } });
+    const personaje = await CazadorPostgres.findOne({ where: { nombre } });
     if (!personaje) return res.status(404).json({ error: "Personaje no encontrado" });
 
     await personaje.destroy();
