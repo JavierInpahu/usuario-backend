@@ -105,9 +105,10 @@ router.post("/cazadores", async (req, res) => {
     res.status(201).json(nuevo);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Error al crear el personaje" });
+    res.status(500).json({ error: "Error al crear el personaje", detalle: err.message });
   }
 });
+
 
 /**
  * @swagger
