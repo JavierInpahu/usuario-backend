@@ -164,6 +164,7 @@ router.put("/cazadores/nombre/:nombre", async (req, res) => {
   }
 });
 
+
 /**
  * @swagger
  * /mongo/cazadores/nombre/{nombre}:

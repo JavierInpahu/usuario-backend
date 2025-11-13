@@ -1,11 +1,12 @@
 const express = require("express");
 const cors = require("cors");
-const postgresRoutes = require("./routes/postgres");
-const mongoRoutes = require("./routes/mongo");
-const { sincronizarPostgres } = require("./models/cazador");
 const swaggerUi = require("swagger-ui-express");
 const swaggerJsDoc = require("swagger-jsdoc");
 require("dotenv").config();
+
+const postgresRoutes = require("./routes/postgres");
+const mongoRoutes = require("./routes/mongo");
+const { sincronizarPostgres } = require("./models/cazador");
 
 const app = express();
 
@@ -37,16 +38,19 @@ app.use("/postgres", postgresRoutes);
 app.use("/mongo", mongoRoutes);
 
 const PORT = process.env.PORT || 3000;
-
 const HOST_URL =
   process.env.NODE_ENV === "production"
     ? "https://hunterxhunter-backend.onrender.com"
     : `http://localhost:${PORT}`;
 
 app.listen(PORT, async () => {
-  await sincronizarPostgres();
-  console.log(`Servidor corriendo en puerto ${PORT}`);
-  console.log(`Documentación Swagger: ${HOST_URL}/api-docs`);
-  console.log(`Rutas PostgreSQL: ${HOST_URL}/postgres/cazadores`);
-  console.log(`Rutas Mongo: ${HOST_URL}/mongo/cazadores`);
+  try {
+    await sincronizarPostgres();
+    console.log(`Servidor corriendo en puerto ${PORT}`);
+    console.log(`Documentación Swagger disponible en: ${HOST_URL}/api-docs`);
+    console.log(`Rutas PostgreSQL disponibles en: ${HOST_URL}/postgres/cazadores`);
+    console.log(`Rutas MongoDB disponibles en: ${HOST_URL}/mongo/cazadores`);
+  } catch (error) {
+    console.error("Error al sincronizar PostgreSQL:", error);
+  }
 });
