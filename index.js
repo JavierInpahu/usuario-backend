@@ -1,135 +1,52 @@
 const express = require("express");
-const router = express.Router();
-const CazadorMongo = require("../models/cazador"); 
+const cors = require("cors");
+const postgresRoutes = require("./routes/postgres");
+const mongoRoutes = require("./routes/mongo");
+const { sincronizarPostgres } = require("./models/cazador");
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsDoc = require("swagger-jsdoc");
+require("dotenv").config();
 
-/**
- * @swagger
- * tags:
- *   name: Mongo
- *   description: CRUD de cazadores en MongoDB
- */
+const app = express();
 
-/**
- * @swagger
- * /mongo/cazadores:
- *   get:
- *     summary: Obtiene todos los cazadores (MongoDB)
- *     tags: [Mongo]
- */
-router.get("/cazadores", async (req, res) => {
-  try {
-    const cazadores = await CazadorMongo.find();
-    res.json(cazadores);
-  } catch (error) {
-    console.error(" Error al obtener cazadores:", error);
-    res.status(500).json({ mensaje: "Error al obtener cazadores" });
-  }
+app.use(cors());
+app.use(express.json());
+
+const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Hunter x Hunter API",
+      version: "1.0.0",
+      description: "API para manejar personajes en PostgreSQL y MongoDB",
+    },
+    servers: [
+      {
+        url: "https://hunterxhunter-backend.onrender.com",
+        description: "Servidor en Render (Producción)",
+      },
+    ],
+  },
+  apis: ["./routes/*.js"],
+};
+
+const swaggerDocs = swaggerJsDoc(swaggerOptions);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+app.use("/postgres", postgresRoutes);
+app.use("/mongo", mongoRoutes);
+
+const PORT = process.env.PORT || 3000;
+
+const HOST_URL =
+  process.env.NODE_ENV === "production"
+    ? "https://hunterxhunter-backend.onrender.com"
+    : `http://localhost:${PORT}`;
+
+app.listen(PORT, async () => {
+  await sincronizarPostgres();
+  console.log(`Servidor corriendo en puerto ${PORT}`);
+  console.log(`Documentación Swagger: ${HOST_URL}/api-docs`);
+  console.log(`Rutas PostgreSQL: ${HOST_URL}/postgres/cazadores`);
+  console.log(`Rutas Mongo: ${HOST_URL}/mongo/cazadores`);
 });
-
-/**
- * @swagger
- * /mongo/cazadores/{nombre}:
- *   get:
- *     summary: Obtiene un cazador por nombre (MongoDB)
- *     tags: [Mongo]
- */
-router.get("/cazadores/:nombre", async (req, res) => {
-  try {
-    const nombre = decodeURIComponent(req.params.nombre); // ✅ Soluciona el error 500 con nombres con espacios
-    const cazador = await CazadorMongo.findOne({ nombre });
-
-    if (!cazador) {
-      return res.status(404).json({ mensaje: "Cazador no encontrado" });
-    }
-
-    res.json(cazador);
-  } catch (error) {
-    console.error(" Error al obtener cazador:", error);
-    res.status(500).json({ mensaje: "Error interno del servidor" });
-  }
-});
-
-/**
- * @swagger
- * /mongo/cazadores:
- *   post:
- *     summary: Crea un nuevo cazador (MongoDB)
- *     tags: [Mongo]
- */
-router.post("/cazadores", async (req, res) => {
-  try {
-    const { nombre, edad, altura, peso, url_imagen } = req.body;
-
-    if (!nombre) {
-      return res.status(400).json({ mensaje: "El nombre es obligatorio" });
-    }
-
-    const nuevoCazador = new CazadorMongo({
-      nombre,
-      edad,
-      altura,
-      peso,
-      url_imagen,
-    });
-
-    await nuevoCazador.save();
-    res.status(201).json(nuevoCazador);
-  } catch (error) {
-    console.error(" Error al crear cazador:", error);
-    res.status(500).json({ mensaje: "Error al crear cazador" });
-  }
-});
-
-/**
- * @swagger
- * /mongo/cazadores/{nombre}:
- *   put:
- *     summary: Actualiza un cazador existente (MongoDB)
- *     tags: [Mongo]
- */
-router.put("/cazadores/:nombre", async (req, res) => {
-  try {
-    const nombre = decodeURIComponent(req.params.nombre);
-    const { edad, altura, peso, url_imagen } = req.body;
-
-    const cazadorActualizado = await CazadorMongo.findOneAndUpdate(
-      { nombre },
-      { edad, altura, peso, url_imagen },
-      { new: true }
-    );
-
-    if (!cazadorActualizado) {
-      return res.status(404).json({ mensaje: "Cazador no encontrado" });
-    }
-
-    res.json(cazadorActualizado);
-  } catch (error) {
-    console.error(" Error al actualizar cazador:", error);
-    res.status(500).json({ mensaje: "Error al actualizar cazador" });
-  }
-});
-
-/**
- * @swagger
- * /mongo/cazadores/{nombre}:
- *   delete:
- *     summary: Elimina un cazador por nombre (MongoDB)
- *     tags: [Mongo]
- */
-router.delete("/cazadores/:nombre", async (req, res) => {
-  try {
-    const nombre = decodeURIComponent(req.params.nombre);
-    const eliminado = await CazadorMongo.findOneAndDelete({ nombre });
-
-    if (!eliminado) {
-      return res.status(404).json({ mensaje: "Cazador no encontrado" });
-    }
-
-    res.json({ mensaje: "Cazador eliminado correctamente" });
-  } catch (error) {
-    console.error(" Error al eliminar cazador:", error);
-    res.status(500).json({ mensaje: "Error al eliminar cazador" });
-  }
-});
-
-module.exports = router;
