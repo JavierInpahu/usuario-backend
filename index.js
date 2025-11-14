@@ -7,6 +7,7 @@ require("dotenv").config();
 const postgresRoutes = require("./routes/postgres");
 const mongoRoutes = require("./routes/mongo");
 const { sincronizarPostgres } = require("./models/cazador");
+const { procesarCola } = require("./colaWorker");
 
 const app = express();
 

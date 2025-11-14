@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const { CazadorMongo } = require("../models/cazador");
+const { ColaOperacion } = require("../models/colaOperacion"); 
+
 
 /**
  * @swagger
@@ -105,8 +107,19 @@ router.post("/cazadores", async (req, res) => {
     await nuevo.save();
     res.status(201).json(nuevo);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error al crear el personaje" });
+    console.error("Error al crear, guardando en cola:", err);
+    try {
+      await ColaOperacion.create({
+        operacion: "crear",
+        datos: req.body,
+      });
+      res.status(202).json({
+        mensaje: "Servicio temporalmente no disponible, la operación será procesada luego",
+      });
+    } catch (e) {
+      console.error("Error guardando en cola:", e);
+      res.status(500).json({ error: "Error interno, intenta más tarde" });
+    }
   }
 });
 
@@ -159,11 +172,21 @@ router.put("/cazadores/nombre/:nombre", async (req, res) => {
     await personaje.save();
     res.json(personaje);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error al actualizar el personaje" });
+    console.error("Error al actualizar, guardando en cola:", err);
+    try {
+      await ColaOperacion.create({
+        operacion: "actualizar",
+        datos: { nombre: req.params.nombre, ...req.body },
+      });
+      res.status(202).json({
+        mensaje: "Servicio temporalmente no disponible, la operación será procesada luego",
+      });
+    } catch (e) {
+      console.error("Error guardando en cola:", e);
+      res.status(500).json({ error: "Error interno, intenta más tarde" });
+    }
   }
 });
-
 
 /**
  * @swagger
@@ -195,8 +218,19 @@ router.delete("/cazadores/nombre/:nombre", async (req, res) => {
     await personaje.deleteOne();
     res.json({ mensaje: "Personaje eliminado correctamente" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error al eliminar el personaje" });
+    console.error("Error al eliminar, guardando en cola:", err);
+    try {
+      await ColaOperacion.create({
+        operacion: "eliminar",
+        datos: { nombre: req.params.nombre },
+      });
+      res.status(202).json({
+        mensaje: "Servicio temporalmente no disponible, la operación será procesada luego",
+      });
+    } catch (e) {
+      console.error("Error guardando en cola:", e);
+      res.status(500).json({ error: "Error interno, intenta más tarde" });
+    }
   }
 });
 
