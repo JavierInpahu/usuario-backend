@@ -23,8 +23,10 @@ const swaggerOptions = {
     },
     servers: [
       {
-        url: "https://hunterxhunter-backend.onrender.com",
-        description: "Servidor en Render (Producción)",
+        url: process.env.NODE_ENV === "production"
+          ? "https://hunterxhunter-backend.onrender.com"
+          : "http://localhost:3000",
+        description: "Servidor API",
       },
     ],
   },
@@ -38,18 +40,14 @@ app.use("/postgres", postgresRoutes);
 app.use("/mongo", mongoRoutes);
 
 const PORT = process.env.PORT || 3000;
-const HOST_URL =
-  process.env.NODE_ENV === "production"
-    ? "https://hunterxhunter-backend.onrender.com"
-    : `http://localhost:${PORT}`;
 
 app.listen(PORT, async () => {
   try {
     await sincronizarPostgres();
     console.log(`Servidor corriendo en puerto ${PORT}`);
-    console.log(`Documentación Swagger disponible en: ${HOST_URL}/api-docs`);
-    console.log(`Rutas PostgreSQL disponibles en: ${HOST_URL}/postgres/cazadores`);
-    console.log(`Rutas MongoDB disponibles en: ${HOST_URL}/mongo/cazadores`);
+    console.log("Swagger: /api-docs");
+    console.log("PostgreSQL: /postgres/cazadores");
+    console.log("MongoDB: /mongo/cazadores");
   } catch (error) {
     console.error("Error al sincronizar PostgreSQL:", error);
   }
