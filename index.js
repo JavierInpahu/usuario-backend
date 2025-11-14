@@ -44,10 +44,7 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
   try {
     await sincronizarPostgres();
-    console.log(`Servidor corriendo en puerto ${PORT}`);
-    console.log("Swagger: /api-docs");
-    console.log("PostgreSQL: /postgres/cazadores");
-    console.log("MongoDB: /mongo/cazadores");
+    console.log(`Servidor corriendo correctamente en puerto ${PORT}`);
   } catch (error) {
     console.error("Error al sincronizar PostgreSQL:", error);
   }
