@@ -19,14 +19,5 @@ const pool = new Pool({
   port: process.env.DB_PORT,
 });
 
-const conectarPostgres = async () => {
-  try {
-    const client = await pool.connect();
-    console.log("Conexión exitosa a PostgreSQL");
-    client.release();  
-  } catch (error) {
-    console.error("Error conectando a PostgreSQL:", error);
-  }
-};
 
-module.exports = { conectarMongo, conectarPostgres, pool };
+module.exports = { conectarMongo, pool };
